@@ -7,6 +7,18 @@ description: 为当前项目生成阿里云 ECS 发布脚本、按环境固定�
 
 这个 skill 用来为当前项目定制阿里云发布脚本。
 
+## V1 独立使用入口
+
+新设备先从公司授权的代码仓获取本 Skill 所在目录，再运行仓库根目录 `scripts/install_release_skills.sh --check` 和 `--install`；不要复制原开发者的本机配置。个人身份用 `scripts/init_release_identity.sh --identity <个人标识>` 初始化，私钥只保存在使用者设备。管理员通过可信渠道核实主机指纹并安装项目专属固定入口及授权。安装和身份工具的详细契约见 [Release V1 契约](references/release-v1-contract.md)。
+
+新接入项目将不含秘密的 `deploy/release/project.json` 纳入 Git，并用 `scripts/release_v1.mjs validate-registry` 校验。环境为 `candidate` 时只允许评估，不得生成发布计划；`ready` 仍仅表示本地配置完整，必须另外验证管理员拥有的入口、真实权限、健康/业务检查、回退和服务器侧持久记录。`plan`/`verify-plan` 绑定不可变版本、注册表和制品哈希，未来 CI/CD 可复用。发布计划和本机 Git 提交审批均**不是**生产授权或服务器回执。
+
+个人身份初始化后，先运行 `scripts/release_v1.mjs check-access` 进行只读登录与固定入口预检；它使用注册表中的可信主机公钥，不上传制品。按 [环境就绪清单](references/environment-readiness.md) 核对实际项目；[候选注册表示例](references/sample-project.candidate.json) 不代表真实环境，不能把样例或本机桩测试当成环境隔离证明。
+
+试用者逐人初始化身份，不共享发布账号、私钥或本机配置。完整发布回执须由服务器受控入口写入并由管理员维护；`prepare-offsite-summary` 只能在本机生成脱敏摘要，不能证明记录已异地保存。当前公开 GitHub Skill 仓只分发代码；Gitee 仓未核实私有性和写入身份前，不自动推送发布记录。
+
+本期仅试点隔离的 staging。未完成服务器受控入口、独立身份授权与回退演练前，不要声称非程序员可以独立发布。已有项目脚本不因本 Skill 更新自动迁移；保留项目定制逻辑，逐项目接入。
+
 它的职责是：
 
 - 读取当前 repo 的真实结构
@@ -251,8 +263,8 @@ find . -maxdepth 3 -type f -name 'package.json'
 - “验证方式”只能记录本次实际运行的命令和结果，命令使用反引号包裹；禁止把计划执行写成已经通过。
 - “关联任务”支持小葡萄任务 ID、项目链接、Gitee Issue/PR；没有时写“无”。
 - Agent 必须同时展示拟提交文件清单。已有仓库默认包含全部已跟踪改动和版本文件，未跟踪文件默认排除并在摘要中说明。
-- Agent 梳理并展示结构化正文和文件清单后，即视为本次发布审批完成；不要停下来请求“确认提交”或等待第二次回复。
-- 展示摘要后立即调用 `manage_git_release_commit.mjs approve` 写入本机审批文件，再继续执行发布、提交、tag 和 push。
+- Agent 梳理并展示结构化正文和文件清单后，可自动完成**本机 Git 提交内容的确认**；这绝不等于生产部署授权。
+- 展示摘要后可以调用 `manage_git_release_commit.mjs approve` 写入本机提交审批文件；只有目标环境的独立权限机制也允许本次部署，才可继续发布、提交、tag 和 push。
 - 如果用户在本次请求中明确要求“只预览”“先别提交”或“让我修改”，才暂停自动审批并等待用户调整。
 - 未跟踪文件只有在 Agent 判断属于本次实现、完成敏感信息检查并明确列入摘要时，才使用 `--allow-untracked true` 自动授权。
 - 首次建仓必须审计并展示全部非忽略文件；确认没有凭证、私钥或本机配置后使用 `--allow-initial-all true`，不再请求二次人工确认。
@@ -347,7 +359,7 @@ node deploy/aliyun/scripts/manage_git_release_commit.mjs approve \
 
 ## 首次成功发布后的系统登记
 
-在项目使用本次升级后的流程首次**成功发布到生产**后，如果本机私有的 `deploy/aliyun/.first-publish-doc.local.json` 不存在，用飞书文档能力打开 [各服务数据库信息](https://ucnrmsg6xuey.feishu.cn/wiki/SxFxwUerXiCOcdkp6gGc6q9EnVb)，定位系统已有条目并更新：服务器主机/IP、ECS 区域或机房位置、业务端口、服务器项目目录和服务名、业务访问地址。以真实目标配置和发布回执为依据，不猜测位置，不写任何凭据。写入后读回核对，再以权限 `600` 写入本机标记（文档 ID、发布 tag、登记时间；禁止记录凭据）。文档失败不写标记，明确报告“发布成功、文档登记待补”；预览发布不更新生产条目。详见 [项目化 SSH 发布目标](references/secure-release-targets.md)。
+若项目注册表明确配置了公司发布登记文档，且本次生产发布已由独立机制授权并有服务器侧成功回执，可按项目授权更新登记。不得把某位开发者的私人飞书文档当作所有新项目的默认目标；staging 发布不更新生产条目。详见 [项目化 SSH 发布目标](references/secure-release-targets.md)。
 
 ### init_deploy_config.sh
 
@@ -404,7 +416,7 @@ node deploy/aliyun/scripts/manage_git_release_commit.mjs approve \
 如果需要减少重复样板，可调用本 skill 目录下的脚本：
 
 ```bash
-bash /Users/jiamo/Documents/Skills/aliyun-release-script-generator/scripts/render_release_scripts.sh --help
+bash "${CODEX_HOME:-$HOME/.codex}/skills/aliyun-release-script-generator/scripts/render_release_scripts.sh" --help
 ```
 
 使用方式：

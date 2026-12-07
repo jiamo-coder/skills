@@ -3,8 +3,8 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "给 product-opportunity 生成阿里云部署配置，域名 productop.qiaokiai.com，端口 8001。",
-      "expected_output": "输出配置摘要、可直接复制的 nginx.conf、api.env.example、systemd service 和 .deploy.local.sh 变量块，并且路径全部落在 /service/product-opportunity。",
+      "prompt": "给 sample-app 生成阿里云部署配置，域名 sample.example.com，端口 8001。",
+      "expected_output": "输出配置摘要、全局 include、HTTP-bootstrap、可直接复制的 HTTPS 项目配置、api.env.example、systemd service 和 .deploy.local.sh 变量块；项目配置位于 /etc/nginx/projects.d/sample-app.conf，业务路径全部落在 /service/sample-app。",
       "files": []
     },
     {
@@ -17,6 +17,18 @@
       "id": 3,
       "prompt": "按这个 skill 给 ops-panel 出 env、systemd、deploy 变量和 nginx。",
       "expected_output": "识别用户没给 domain 和 port，需要先补齐，再输出完整配置，不发明 package_release.sh 或 deploy_release.sh。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "第一次在当前项目使用这个 skill。域名 app.example.com，业务端口 8012，项目名 ops-panel，服务器 IP 47.1.2.3，SSH 用户 root，使用密码登录。",
+      "expected_output": "除了输出完整服务器配置，还会在项目的 deploy/aliyun/.deploy.local.sh 落完整连接字段、项目域名、业务端口、projects.d/include/Certbot webroot 与 auto 模式，设置权限 600 并加入 .gitignore；不会要求在聊天中发送真实密码。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "为 new-console 生成首次部署配置，域名 console.example.com，端口 8020。Nginx 要按每项目独立文件，并能先做 HTTP 验证再切 HTTPS。",
+      "expected_output": "全局入口只有 include /etc/nginx/projects.d/*.conf；同时输出带 ACME webroot 的 HTTP-bootstrap 与最终 HTTPS 配置，不声称自动操作阿里云 DNS。",
       "files": []
     }
   ]

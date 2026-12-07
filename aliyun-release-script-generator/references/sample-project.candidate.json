@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "projectId": "sample-app",
+  "repository": {
+    "url": "git@example.com:company/sample-app.git"
+  },
+  "artifact": {
+    "format": "tgz"
+  },
+  "environments": {
+    "staging": {
+      "status": "candidate",
+      "plannedRoot": "/service/sample-app-staging",
+      "plannedService": "sample-app-staging.service",
+      "readinessNote": "Example only, not a real environment. Confirm isolated targets and tested rollback before setting status to ready."
+    }
+  }
+}

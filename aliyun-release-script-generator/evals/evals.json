@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "请参考 product-opportunity-miniapp 的 deploy/aliyun 脚本，先读取我当前项目的 package.json、apps 目录、构建命令、dist 目录、启动入口，然后生成 package_release.sh、deploy_release.sh、start-prod.sh、server-bootstrap.sh、manage_release_version.mjs、manage_git_release_commit.mjs、sync_git_release.sh。",
+      "prompt": "请参考当前项目的 deploy/aliyun 脚本，先读取 package.json、apps 目录、构建命令、dist 目录、启动入口，然后生成 package_release.sh、deploy_release.sh、start-prod.sh、server-bootstrap.sh、manage_release_version.mjs、manage_git_release_commit.mjs、sync_git_release.sh。",
       "expected_output": "先探查 repo，再生成 9 个脚本和本机私有服务器配置，其中包含 configure_nginx_site.sh；不会硬编码参考项目的 workspace 名称和 dist 路径，并补齐版本、结构化 Git 确认、GitHub 同步和首次 Nginx/证书初始化能力。",
       "files": []
     },
@@ -40,7 +40,7 @@
     {
       "id": 7,
       "prompt": "发布前请根据当前改动和真实测试结果梳理结构化 Git 提交信息；梳理完成就直接确认提交发布，不要再让我人工确认。",
-      "expected_output": "输出符合固定六字段模板的提交摘要和精确文件清单，验证方式只引用实际命令结果；展示后立即自动生成本机审批 sidecar 并继续发布，上传前仍校验 tag 和工作区指纹，全程不要求模型 API Token。",
+      "expected_output": "输出固定六字段提交摘要和精确文件清单，验证方式只引用实际结果；可生成本机提交确认 sidecar，但不将其当成生产授权。只有独立权限机制允许本次部署才继续，上传前校验 tag 和工作区指纹，不要求模型 API Token。",
       "files": []
     },
     {
@@ -57,20 +57,20 @@
     },
     {
       "id": 10,
-      "prompt": "同一台 ECS 上的 Hub 生产和预览要用不同账号、密钥和发布目录。密钥失效或主机指纹不一致时不要上传。",
+      "prompt": "同一台 ECS 上的 sample-app 生产和预览要用不同账号、密钥和发布目录。密钥失效或主机指纹不一致时不要上传。",
       "expected_output": "分别选择本机私有目标文件，审批绑定环境、主机、账号、端口、目录与管理员入口；使用固定 host key 与选定密钥，预检失败时无密码回退、无远端写入。",
       "files": []
     },
     {
       "id": 11,
-      "prompt": "这次只更新 Geetimer 安卓 APK 和更新清单，不改 API 或 SQLite。",
+      "prompt": "这次只更新 sample-app 安卓 APK 和更新清单，不改 API 或 SQLite。",
       "expected_output": "使用核准文件名的静态发布入口，校验 APK 和清单哈希，管理员入口先切换文件后切换清单并可回退旧下载入口；不重启应用、不执行数据库门禁。",
       "files": []
     },
     {
       "id": 12,
-      "prompt": "升级后首次成功把小算盘发布到生产，请登记它的 ECS 信息。",
-      "expected_output": "读取指定飞书文档中的系统条目，基于已核实的发布回执、ECS 位置、业务端口、服务器目录和访问地址做定点更新，读回核验；缺少权限或事实时报告待补，不写凭据、不创建重复条目。",
+      "prompt": "升级后首次成功把 sample-app 发布到生产，请登记它的 ECS 信息。",
+      "expected_output": "仅在项目明确配置登记目的地并具有独立授权与服务器回执时更新；否则报告登记待配置。基于已核实事实定点更新并读回，不使用开发者个人文档默认地址，不写凭据或创建重复条目。",
       "files": []
     }
   ]

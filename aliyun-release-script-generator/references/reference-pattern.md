@@ -2,7 +2,7 @@
 
 这个 skill 参考的基线项目是：
 
-- `/Users/jiamo/Documents/Widgets/product-opportunity-miniapp`
+- 当前项目仓库中的 `deploy/aliyun/`（仅作为项目结构示例，不假定存在于其他设备）
 
 它的发布模式有这些关键特点：
 
